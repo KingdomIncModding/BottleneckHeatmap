@@ -2,9 +2,9 @@
 
 [![Support on Ko-fi](https://raw.githubusercontent.com/KingdomIncModding/.github/main/assets/kofi-button.png)](https://ko-fi.com/urakkaamyx/tip)
 
-**Current release: 1.2.8 — for Kingdom Inc game version 1.0.14.**
+**Current release: 1.2.9 — for Kingdom Inc game version 1.0.15.**
 
-[GitHub releases](https://github.com/KingdomIncModding/BottleneckHeatmap/releases) · [Nexus Mods](https://www.nexusmods.com/kingdominc/mods/21) · Version 1.2.8
+[GitHub releases](https://github.com/KingdomIncModding/BottleneckHeatmap/releases) · [Nexus Mods](https://www.nexusmods.com/kingdominc/mods/21) · Version 1.2.9
 
 Real-time diagnostic heatmap for Kingdom Inc workshops. Color-codes all workshop nodes and connecting pipes with semi-transparent overlays to instantly identify running lines, starved machines, clogged bottlenecks, and full storage containers.
 

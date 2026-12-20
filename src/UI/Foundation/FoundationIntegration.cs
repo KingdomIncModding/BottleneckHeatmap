@@ -19,6 +19,7 @@ namespace KingdomBottleneckHeatmap
         }
 
         static FoundationModContext _context;
+        static HeatmapBarElement _barElement;
         static IModBarRegistration _barRegistration;
         static HeatmapBarView _activeView;
         static IModConfigButton _hotkeyButton;
@@ -93,6 +94,7 @@ namespace KingdomBottleneckHeatmap
             try
             {
                 _context = FoundationApi.ForMod(BottleneckHeatmapPlugin.Id);
+                HeatmapResearch.Register(_context);
                 RegisterConfigInternal(plugin);
                 RegisterModBarInternal(plugin);
             }
@@ -120,10 +122,10 @@ namespace KingdomBottleneckHeatmap
             IdleVariations = GenerateVariations(cIdle, "Idle");
             // Section 1: General
             section.AddText("General", isHeader: true);
-            section.AddToggle("Enable Heatmap", plugin.IsHeatmapEnabled, val =>
+            section.AddToggle("Enable Heatmap", plugin.IsConfigEnabled, val =>
             {
                 plugin.SetHeatmapEnabled(val, fromUser: true);
-            }, getter: () => plugin.IsHeatmapEnabled);
+            }, getter: () => plugin.IsConfigEnabled);
             section.AddToggle("Show Idle Elements", plugin.ShowIdle, val =>
             {
                 plugin.ShowIdleConfig.Value = val;
@@ -234,8 +236,8 @@ namespace KingdomBottleneckHeatmap
         {
             if (FoundationApi.ModBar == null)
                 return;
-            var element = new HeatmapBarElement(plugin);
-            _barRegistration = _context.Register(element);
+            _barElement = new HeatmapBarElement(plugin) { IsVisible = HeatmapResearch.Unlocked };
+            _barRegistration = _context.Register(_barElement);
         }
 
         public static void Release()
@@ -244,6 +246,7 @@ namespace KingdomBottleneckHeatmap
             {
                 _context?.Dispose();
                 _context = null;
+                _barElement = null;
                 _barRegistration = null;
                 _activeView = null;
             }
@@ -265,6 +268,8 @@ namespace KingdomBottleneckHeatmap
         {
             try
             {
+                if (_barElement != null)
+                    _barElement.IsVisible = HeatmapResearch.Unlocked;
                 _activeView?.Refresh();
                 _barRegistration?.Refresh();
             }

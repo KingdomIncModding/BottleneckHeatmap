@@ -41,7 +41,7 @@ namespace KingdomBottleneckHeatmap
         }
 
         public const string Id = "urakka.kingdominc.bottleneckheatmap";
-        public const string Version = "1.2.8";
+        public const string Version = "1.2.9";
         public static BottleneckHeatmapPlugin Instance { get; private set; }
         public BepInEx.Logging.ManualLogSource Log => Logger;
 
@@ -62,7 +62,8 @@ namespace KingdomBottleneckHeatmap
         public ConfigEntry<bool> EnableCloggedStateConfig;
         public ConfigEntry<bool> EnableFullStorageStateConfig;
         public ConfigEntry<bool> EnableIdleStateConfig;
-        public bool IsHeatmapEnabled => EnabledConfig?.Value ?? true;
+        public bool IsConfigEnabled => EnabledConfig?.Value ?? true;
+        public bool IsHeatmapEnabled => IsConfigEnabled && HeatmapResearch.Unlocked;
         public float NodeOpacity => NodeOpacityConfig?.Value ?? 0.58f;
         public float PipeOpacity => PipeOpacityConfig?.Value ?? 0.85f;
         public float PipeWidthMultiplier => PipeWidthConfig?.Value ?? 1.30f;
@@ -77,11 +78,12 @@ namespace KingdomBottleneckHeatmap
         float _nextSweepTime;
         float _lastHotkeyToggleTime;
         bool _isListeningForHotkey;
+        bool _lastResearchUnlocked;
         public bool IsListeningForHotkey => _isListeningForHotkey;
 
         internal bool CanHandleHotkey()
         {
-            if (_isListeningForHotkey || !Application.isFocused)
+            if (_isListeningForHotkey || !Application.isFocused || !HeatmapResearch.Unlocked)
                 return false;
             var ui = FoundationApi.UiAccess;
             if (!ui.IsGameInputEnabled || !ui.IsWorkspaceVisible || ui.IsMenuVisible || ui.IsAlertVisible || ui.HasPopup || ui.IsTutorialActive)
@@ -215,16 +217,16 @@ namespace KingdomBottleneckHeatmap
             {
                 if (!FoundationApi.WorkspaceAccess.IsReady)
                     return;
-                foreach (var item in FoundationApi.WorkspaceAccess.AllObjects)
-                {
-                    if (item.Kind == WorkspaceObjectKind.Building && item.World && item.World.gameObject.activeInHierarchy)
-                        HeatmapNodeOverlay.Ensure(item.World);
-                }
-
                 foreach (var workspace in FoundationApi.Kingdom.Workspaces)
+                {
+                    // Monitoring only needs identities and live views, not every object's display data.
+                    foreach (var item in workspace.Buildings)
+                        if (item.World && item.World.gameObject.activeInHierarchy)
+                            HeatmapNodeOverlay.Ensure(item.World);
                     foreach (var pipe in workspace.Pipes)
                         if (pipe.World && pipe.World.gameObject.activeInHierarchy)
                             HeatmapPipeOverlay.Ensure(pipe.World);
+                }
             }
             catch (Exception ex)
             {
@@ -249,6 +251,14 @@ namespace KingdomBottleneckHeatmap
 
         void Update()
         {
+            bool unlockedNow = HeatmapResearch.Unlocked;
+            if (unlockedNow != _lastResearchUnlocked)
+            {
+                _lastResearchUnlocked = unlockedNow;
+                FoundationIntegration.SyncModBarToggle(IsHeatmapEnabled);
+                RefreshAllOverlays();
+            }
+
             if (_isListeningForHotkey)
             {
                 if (Keyboard.current != null)
