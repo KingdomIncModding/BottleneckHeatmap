@@ -19,7 +19,7 @@
       "diagnostic",
       "heatmap"
     ],
-    "latestTag": "v1.2.8"
+    "latestTag": "v1.2.9"
   },
   "distribution": {
     "nexus": {
@@ -64,7 +64,7 @@
     "gameIntegration": "Foundation"
   },
   "publishing": {
-    "githubReleases": "https://github.com/KingdomIncModding/BottleneckHeatmap/releases/tag/v1.2.8",
+    "githubReleases": "https://github.com/KingdomIncModding/BottleneckHeatmap/releases/tag/v1.2.9",
     "nexusMods": "https://www.nexusmods.com/kingdominc/mods/21",
     "archivePreviousReleases": false
   }
